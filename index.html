@@ -25,7 +25,11 @@
     background: linear-gradient(180deg, #2fd06b, #1fa855);
     box-shadow: 0 6px 16px rgba(31,168,85,0.35); }
   button:active { transform: scale(0.98); }
-  #bloqueAgencia { display: none; }
+  #bloqueAgencia, #bloqueMotorizado { display: none; }
+  #btnUbicacion { margin: 0; padding: 12px 14px; font-size: 14px; color: #2f343b;
+    background: #eceef1; border: 2px solid #2f343b; box-shadow: none; }
+  #estadoUbicacion { margin: 8px 0 0; font-size: 13px; color: #5a616b; min-height: 18px; }
+  #estadoUbicacion.ok { color: #1a8a47; font-weight: bold; }
   #verAgencias { display: block; margin: 0 0 10px; padding: 12px 14px; text-align: center;
     font-weight: bold; font-size: 14px; color: #2f343b; text-decoration: none;
     border: 2px solid #2f343b; border-radius: 12px; background: #eceef1; }
@@ -76,6 +80,18 @@
       <label for="agencia">Agencia donde recogerás</label>
       <a id="verAgencias" href="https://agencias.shalom.pe/" target="_blank" rel="noopener">¿No sabes la dirección de tu agencia? Búscala aquí (opcional)</a>
       <input id="agencia" type="text" placeholder="Escribe aquí la dirección o nombre de tu agencia">
+    </div>
+
+    <div id="bloqueMotorizado">
+      <label for="direccion">Dirección de entrega</label>
+      <input id="direccion" type="text" placeholder="Calle, número, distrito">
+
+      <label for="referencia">Referencia (opcional)</label>
+      <input id="referencia" type="text" placeholder="Ejemplo: frente al parque, casa de reja negra">
+
+      <label>Ubicación (opcional, ayuda al motorizado)</label>
+      <button type="button" id="btnUbicacion">Compartir mi ubicación actual</button>
+      <p id="estadoUbicacion"></p>
     </div>
 
     <label for="combo">Elige tu combo</label>
@@ -138,10 +154,32 @@
   combo.addEventListener("change", actualizar);
   cantidadInput.addEventListener("input", actualizar);
 
+  var bloqueMoto = document.getElementById("bloqueMotorizado");
+  var direccion = document.getElementById("direccion");
+  var ubicacion = "";
+
   envio.addEventListener("change", function () {
     var porAgencia = envio.value === "Shalom";
+    var porMoto = envio.value === "Motorizado (Lima)";
     bloque.style.display = porAgencia ? "block" : "none";
     agencia.required = porAgencia;
+    bloqueMoto.style.display = porMoto ? "block" : "none";
+    direccion.required = porMoto;
+  });
+
+  var estado = document.getElementById("estadoUbicacion");
+  document.getElementById("btnUbicacion").addEventListener("click", function () {
+    estado.className = "";
+    if (!navigator.geolocation) { estado.textContent = "Tu navegador no permite compartir ubicación."; return; }
+    estado.textContent = "Buscando tu ubicación...";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      ubicacion = "https://www.google.com/maps?q=" + p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+      estado.textContent = "Ubicación guardada ✓";
+      estado.className = "ok";
+    }, function () {
+      ubicacion = "";
+      estado.textContent = "No se pudo obtener. Activa el GPS y da permiso, o escribe bien tu dirección.";
+    }, { enableHighAccuracy: true, timeout: 15000 });
   });
 
   document.getElementById("formPedido").addEventListener("submit", function (e) {
@@ -157,6 +195,11 @@
       "🏙️ Ciudad: " + v("ciudad")
     ];
     if (agencia.required) { lineas.push("🏢 Agencia: " + v("agencia")); }
+    if (direccion.required) {
+      lineas.push("📍 Dirección: " + v("direccion"));
+      if (v("referencia")) { lineas.push("🧭 Referencia: " + v("referencia")); }
+      if (ubicacion) { lineas.push("🗺️ Ubicación: " + ubicacion); }
+    }
     lineas.push("🎁 " + c.nombre + ": " + c.detalle + " x" + v("cantidad"));
     var url = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(lineas.join("\n"));
     window.open(url, "_blank");
