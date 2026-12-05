@@ -25,6 +25,7 @@
   #verAgencias { display: block; margin: 0 0 10px; padding: 12px 14px; text-align: center;
     font-weight: bold; font-size: 14px; color: #2f343b; text-decoration: none;
     border: 2px solid #2f343b; border-radius: 12px; background: #eceef1; }
+  #detalleCombo { margin: 8px 0 0; font-size: 13px; color: #5a616b; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -57,10 +58,13 @@
       <input id="agencia" type="text" placeholder="Escribe aquí la dirección o nombre de tu agencia">
     </div>
 
-    <label for="producto">Producto</label>
-    <input id="producto" type="text" required value="AirPods Pro 3">
+    <label for="combo">Elige tu combo</label>
+    <select id="combo" required>
+      <option value="">Elige un combo</option>
+    </select>
+    <p id="detalleCombo"></p>
 
-    <label for="cantidad">Cantidad</label>
+    <label for="cantidad">Cantidad de combos</label>
     <input id="cantidad" type="number" min="1" value="1" required>
 
     <button type="submit">Enviar pedido por WhatsApp</button>
@@ -69,9 +73,30 @@
 
 <script>
   var NUMERO = "51946432309";
+
+  var COMBOS = [
+    { nombre: "Combo 1", detalle: "AirPods Pro 3 + cable C a C de 60W + funda de diseño de regalo" },
+    { nombre: "Combo 2", detalle: "AirPods Pro 3 + funda de diseño" },
+    { nombre: "Combo 3", detalle: "AirPods Pro 3 + cable C a C" },
+    { nombre: "Combo 4", detalle: "AirPods Pro 3" }
+  ];
+
   var envio = document.getElementById("envio");
   var bloque = document.getElementById("bloqueAgencia");
   var agencia = document.getElementById("agencia");
+  var combo = document.getElementById("combo");
+  var detalle = document.getElementById("detalleCombo");
+
+  COMBOS.forEach(function (c, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = c.nombre + " – " + c.detalle;
+    combo.appendChild(o);
+  });
+
+  combo.addEventListener("change", function () {
+    detalle.textContent = combo.value === "" ? "" : "Incluye: " + COMBOS[combo.value].detalle;
+  });
 
   envio.addEventListener("change", function () {
     var porAgencia = envio.value === "Shalom";
@@ -82,16 +107,17 @@
   document.getElementById("formPedido").addEventListener("submit", function (e) {
     e.preventDefault();
     var v = function (id) { return document.getElementById(id).value.trim(); };
+    var c = COMBOS[combo.value];
     var lineas = [
-      "Hola Multitec, quiero hacer un pedido.",
-      "Nombre: " + v("nombre"),
-      "DNI: " + v("dni"),
-      "Celular: " + v("celular"),
-      "Envío: " + envio.value,
-      "Ciudad: " + v("ciudad")
+      "👋 Hola Multitec, aquí te dejo mis datos de envío:",
+      "👤 Nombre: " + v("nombre"),
+      "🪪 DNI: " + v("dni"),
+      "📱 Celular: " + v("celular"),
+      "🚚 Envío: " + envio.value,
+      "🏙️ Ciudad: " + v("ciudad")
     ];
-    if (agencia.required) { lineas.push("Agencia: " + v("agencia")); }
-    lineas.push("Producto: " + v("producto") + " x" + v("cantidad"));
+    if (agencia.required) { lineas.push("🏢 Agencia: " + v("agencia")); }
+    lineas.push("🎁 " + c.nombre + ": " + c.detalle + " x" + v("cantidad"));
     var url = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(lineas.join("\n"));
     window.open(url, "_blank");
   });
