@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formulario Multitec</title>
+<meta property="og:title" content="Formulario Multitec">
+<meta property="og:description" content="Completa tus datos de envío y elige tu combo.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://eduahuanari.github.io/Multitec-Formulario/imagen/WhatsApp%20Image%202026-12-05%20at%2003.29.01.jpeg">
 <style>
   * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
   body { margin: 0; min-height: 100vh; padding: 24px 16px;
@@ -11,26 +15,42 @@
   .card { max-width: 480px; margin: 0 auto; background: #ffffff;
     border: 1px solid #c9cdd4; border-top: 6px solid #2f343b; border-radius: 18px;
     padding: 28px 22px; box-shadow: 0 12px 36px rgba(47,52,59,0.18); }
-  .logo { display: block; width: 70%; max-width: 260px; margin: 0 auto 20px; }
+  .logo { display: block; width: 100%; max-width: 400px; margin: -8px auto 8px; }
   label { display: block; margin: 14px 0 6px; font-weight: bold; color: #3b4048; font-size: 14px; }
   input, select { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px;
     border: 1px solid #c4c8cf; background: #fff; outline: none; }
   input:focus, select:focus { border-color: #2f343b; box-shadow: 0 0 0 3px rgba(47,52,59,0.18); }
   button { width: 100%; margin-top: 24px; padding: 15px; font-size: 17px; font-weight: bold;
     color: #fff; border: none; border-radius: 14px; cursor: pointer;
-    background: linear-gradient(180deg, #434952, #2a2e34);
-    box-shadow: 0 6px 16px rgba(42,46,52,0.35); }
+    background: linear-gradient(180deg, #2fd06b, #1fa855);
+    box-shadow: 0 6px 16px rgba(31,168,85,0.35); }
   button:active { transform: scale(0.98); }
   #bloqueAgencia { display: none; }
   #verAgencias { display: block; margin: 0 0 10px; padding: 12px 14px; text-align: center;
     font-weight: bold; font-size: 14px; color: #2f343b; text-decoration: none;
     border: 2px solid #2f343b; border-radius: 12px; background: #eceef1; }
+  .bienvenida { text-align: center; margin: 0 0 6px; }
+  .bienvenida h1 { margin: 0 0 6px; font-size: 22px; color: #1f2329; }
+  .bienvenida p { margin: 0; font-size: 14px; color: #5a616b; }
+  .resumen { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+    background: #eceef1; border: 1px solid #c9cdd4; font-size: 14px; color: #1f2329; }
+  .resumen strong { display: block; margin-bottom: 4px; font-size: 13px; color: #3b4048; }
+  .sellos { display: flex; gap: 8px; margin-top: 22px; }
+  .sellos div { flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px;
+    background: #f3f4f6; border: 1px solid #dfe2e7; font-size: 12px; font-weight: bold; color: #3b4048; }
+  .sellos span { display: block; color: #1fa855; font-size: 15px; margin-bottom: 2px; }
+  .pie { max-width: 480px; margin: 18px auto 0; text-align: center; font-size: 12px; color: #6b727d; }
   #detalleCombo { margin: 8px 0 0; font-size: 13px; color: #5a616b; min-height: 18px; }
 </style>
 </head>
 <body>
 <div class="card">
   <img class="logo" src="imagen/WhatsApp Image 2026-12-05 at 03.29.01.jpeg" alt="Multitec - Innovación sin límites">
+
+  <div class="bienvenida">
+    <h1>Completa tus datos de envío</h1>
+    <p>Te confirmamos tu pedido por WhatsApp</p>
+  </div>
 
   <form id="formPedido">
     <label for="nombre">Nombre completo</label>
@@ -67,18 +87,28 @@
     <label for="cantidad">Cantidad de combos</label>
     <input id="cantidad" type="number" min="1" value="1" required>
 
+    <div class="resumen" id="resumen"><strong>Resumen de tu pedido</strong><span id="resumenTexto"></span></div>
+
     <button type="submit">Enviar pedido por WhatsApp</button>
   </form>
+
+  <div class="sellos">
+    <div><span>✓</span>Envíos a todo el Perú</div>
+    <div><span>✓</span>Atención por WhatsApp</div>
+    <div><span>✓</span>Compra segura</div>
+  </div>
 </div>
+
+<p class="pie">© 2026 Multitec – Innovación sin límites</p>
 
 <script>
   var NUMERO = "51946432309";
 
   var COMBOS = [
-    { nombre: "Combo 1", detalle: "AirPods Pro 3 + Cable C a C de 60W + Funda de diseño " },
-    { nombre: "Combo 2", detalle: "AirPods Pro 3 + Funda de diseño" },
-    { nombre: "Combo 3", detalle: "AirPods Pro 3 + Cable C a C de 60W" },
-    { nombre: "Combo 4", detalle: "AirPods Pro 3" }
+    { nombre: "Combo 1", detalle: "Airpods Pro 3 + Cable C a C 60W + Funda de Diseño" },
+    { nombre: "Combo 2", detalle: "Airpods Pro 3 + Funda de diseño" },
+    { nombre: "Combo 3", detalle: "Airpods Pro 3 + Cable C a C 60W" },
+    { nombre: "Combo 4", detalle: "Airpods Pro 3 unid" }
   ];
 
   var envio = document.getElementById("envio");
@@ -94,9 +124,19 @@
     combo.appendChild(o);
   });
 
-  combo.addEventListener("change", function () {
+  var cantidadInput = document.getElementById("cantidad");
+  var resumen = document.getElementById("resumen");
+  var resumenTexto = document.getElementById("resumenTexto");
+
+  function actualizar() {
     detalle.textContent = combo.value === "" ? "" : "Incluye: " + COMBOS[combo.value].detalle;
-  });
+    if (combo.value === "") { resumen.style.display = "none"; return; }
+    var c = COMBOS[combo.value];
+    resumenTexto.textContent = c.nombre + ": " + c.detalle + " (x" + (cantidadInput.value || 1) + ")";
+    resumen.style.display = "block";
+  }
+  combo.addEventListener("change", actualizar);
+  cantidadInput.addEventListener("input", actualizar);
 
   envio.addEventListener("change", function () {
     var porAgencia = envio.value === "Shalom";
